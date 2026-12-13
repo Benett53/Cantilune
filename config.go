@@ -249,17 +249,19 @@ func buildJobs(cat *catalog.Catalog, s Settings) []Job {
 		})
 	}
 
-	used := map[string]int{}
+	var custom []customSituation
+	var names []string
 	for _, c := range s.Custom {
 		name := strings.TrimSpace(c.Name)
 		if name == "" || (c.Enabled != nil && !*c.Enabled) {
 			continue
 		}
-		id := "custom-" + slug(name)
-		used[id]++
-		if used[id] > 1 {
-			id = fmt.Sprintf("%s-%d", id, used[id])
-		}
+		custom = append(custom, c)
+		names = append(names, name)
+	}
+	ids := customIDs(names)
+	for i, c := range custom {
+		id, name := ids[i], names[i]
 		jobs = append(jobs, Job{
 			ID:    id,
 			Title: name,
@@ -283,6 +285,30 @@ func buildJobs(cat *catalog.Catalog, s Settings) []Job {
 		})
 	}
 	return jobs
+}
+
+// customIDs returns a unique ID for each custom situation. Repeated names are
+// numbered, skipping numbers that would give the ID of another situation.
+func customIDs(names []string) []string {
+	ids := make([]string, len(names))
+	taken := map[string]bool{}
+	for i, name := range names {
+		ids[i] = "custom-" + slug(name)
+		taken[ids[i]] = true
+	}
+	count := map[string]int{}
+	for i, base := range ids {
+		count[base]++
+		if count[base] == 1 {
+			continue
+		}
+		for taken[fmt.Sprintf("%s-%d", base, count[base])] {
+			count[base]++
+		}
+		ids[i] = fmt.Sprintf("%s-%d", base, count[base])
+		taken[ids[i]] = true
+	}
+	return ids
 }
 
 // personalJobs expands every job into one private playlist per user.

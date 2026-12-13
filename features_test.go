@@ -746,3 +746,48 @@ func TestFailedMarkerLeavesNoUnmarkedPlaylist(t *testing.T) {
 		})
 	}
 }
+
+// Numbers added to repeated names must not produce the ID of another custom
+// situation, otherwise both would share one playlist.
+func TestCustomSituationIDsAreUnique(t *testing.T) {
+	cat := mustCatalog(t)
+	cases := []struct{ names, want string }{
+		{"Rock|Rock|Rock", "custom-rock custom-rock-2 custom-rock-3"},
+		{"Rock|Rock|Rock 2", "custom-rock custom-rock-3 custom-rock-2"},
+		{"Rock 2|Rock|Rock", "custom-rock-2 custom-rock custom-rock-3"},
+		{"Rock|Rock|Rock 2|Rock 2|rock!", "custom-rock custom-rock-3 custom-rock-2 custom-rock-2-2 custom-rock-4"},
+		{"🎸|🎹", "custom- custom--2"},
+	}
+	for _, c := range cases {
+		var custom []string
+		for _, name := range strings.Split(c.names, "|") {
+			custom = append(custom, fmt.Sprintf(`{"name":%q,"genres":["Rock"]}`, name))
+		}
+		cfg := customOnly(cat, "["+strings.Join(custom, ",")+"]")
+		var ids []string
+		for _, j := range buildJobs(cat, loadSettings(mapConfig(cfg), cat)) {
+			ids = append(ids, j.ID)
+		}
+		if got := strings.Join(ids, " "); got != c.want {
+			t.Errorf("%s: IDs %q, want %q", c.names, got, c.want)
+		}
+	}
+
+	// Every situation keeps its own playlist over several days.
+	f := newFakeServer()
+	f.addSongs("Rock", 200, func(i int, s *song) { s.Artist = fmt.Sprintf("Artist %d", i) })
+	useFake(t, f)
+	defer func() { nowFn = func() time.Time { return testNow } }()
+	cfg := customOnly(cat, `[{"name":"Rock","genres":["Rock"]},{"name":"Rock","emoji":"🎸","genres":["Rock"]},{"name":"Rock 2","genres":["Rock"]}]`)
+	for day := 0; day < 3; day++ {
+		nowFn = func() time.Time { return testNow.Add(time.Duration(day) * 24 * time.Hour) }
+		if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range []string{"🎧 Rock", "🎧 Rock 🎸", "🎧 Rock 2"} {
+			if n := len(f.byName(name)); n != 1 {
+				t.Errorf("day %d: %d playlists named %q, want 1", day, n, name)
+			}
+		}
+	}
+}
