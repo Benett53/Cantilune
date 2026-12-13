@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The PDK is a submodule without version tags, so Dependabot fails with
+    # "unknown revision". Update it manually: go get <module>@<commit>
+    ignore:
+      - dependency-name: "github.com/navidrome/navidrome/plugins/pdk/go"
     groups:
       go-dependencies:
         patterns: ["*"]
