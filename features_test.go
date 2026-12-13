@@ -691,3 +691,58 @@ func TestHistoryPerDayIsLimited(t *testing.T) {
 		}
 	}
 }
+
+// A playlist without marker is never recognized again. If the marker cannot be
+// set, the new playlist must not stay behind and no other may be given up for it.
+func TestFailedMarkerLeavesNoUnmarkedPlaylist(t *testing.T) {
+	cat := mustCatalog(t)
+	cfg := onlyEnabled(cat, map[string]string{"gym": "Hardstyle ⚡"})
+	cfg[catalog.KeyArchiveDays] = "7"
+	settings := loadSettings(mapConfig(cfg), cat)
+	old := func() *fakePlaylist {
+		return &fakePlaylist{playlist: playlist{ID: "old", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "#cl:gym:00000001", Created: testNow.Add(-24 * time.Hour)},
+			songIDs: []string{"hardstyle-1", "hardstyle-2"}}
+	}
+	cases := []struct {
+		name     string
+		existing []*fakePlaylist
+		readOnly bool
+		wantIDs  string // playlists after the run in which updatePlaylist fails
+		wantErr  bool
+	}{
+		{"new playlist", nil, false, "", true},
+		{"replacement of a read-only playlist", []*fakePlaylist{old()}, true, "old", true},
+		{"archive copy", []*fakePlaylist{old()}, false, "old", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFakeServer()
+			f.addSongs("Hardstyle", 120, nil)
+			f.playlists = c.existing
+			f.readOnly = map[string]bool{"old": c.readOnly}
+			f.failing = "updatePlaylist?"
+			useFake(t, f)
+			if err := newGenerator(cat, settings, false).run(); (err != nil) != c.wantErr {
+				t.Errorf("run error = %v, want error: %v", err, c.wantErr)
+			}
+			var ids []string
+			for _, p := range f.playlists {
+				ids = append(ids, p.ID)
+				if _, _, ok := parseMarker(p.Comment); !ok {
+					t.Errorf("playlist %s (%q) has no marker", p.ID, p.Name)
+				}
+			}
+			if got := strings.Join(ids, ","); got != c.wantIDs {
+				t.Errorf("playlists after the failed run: %q, want %q", got, c.wantIDs)
+			}
+
+			f.failing = ""
+			if err := newGenerator(cat, settings, false).run(); err != nil {
+				t.Fatal(err)
+			}
+			if lists := f.byName("🎧 Gym Hardstyle ⚡"); len(lists) != 1 || len(lists[0].songIDs) != 50 {
+				t.Errorf("expected one playlist after the next run, got %d", len(lists))
+			}
+		})
+	}
+}

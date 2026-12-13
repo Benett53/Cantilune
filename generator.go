@@ -171,9 +171,6 @@ func (g *generator) run() error {
 			failed++
 			continue
 		}
-		if err := updatePlaylistMeta(j.User, id, j.Name, j.Public, playlistComment(j, g.cfg.Language)); err != nil {
-			logf(pdk.LogWarn, "%s: could not set name, visibility or comment: %v", j.Name, err)
-		}
 		g.saveHistory(j.ID, j.User, ids)
 		g.saveGenerated(j.ID, j.User, id, ids)
 		if replaced {
@@ -318,6 +315,7 @@ func (g *generator) deleteOldPlaylists(idx playlistIndex, keepSituation, keepOwn
 // playlist cannot be updated is a new one created and the old one retired.
 // replaced reports whether an existing playlist was updated.
 func (g *generator) writePlaylist(j Job, existing []managedPlaylist, ids []string) (id string, replaced bool, err error) {
+	comment := playlistComment(j, g.cfg.Language)
 	if len(existing) > 0 {
 		keep := newestPlaylist(existing)
 		var previous []string
@@ -329,6 +327,10 @@ func (g *generator) writePlaylist(j Job, existing []managedPlaylist, ids []strin
 		}
 		replaceErr := replacePlaylistSongs(j.User, keep.ID, ids)
 		if replaceErr == nil {
+			// The playlist still has its previous marker, so the next run can retry.
+			if err := updatePlaylistMeta(j.User, keep.ID, j.Name, j.Public, comment); err != nil {
+				logf(pdk.LogWarn, "%s: could not set name, visibility or comment: %v", j.Name, err)
+			}
 			if len(previous) > 0 {
 				g.archiveCopy(keep, previous)
 			}
@@ -342,7 +344,7 @@ func (g *generator) writePlaylist(j Job, existing []managedPlaylist, ids []strin
 		logf(pdk.LogWarn, "%s: could not update the existing playlist, creating a new one: %v", j.Name, replaceErr)
 	}
 
-	id, err = createPlaylist(j.User, j.Name, ids)
+	id, err = createMarkedPlaylist(j.User, j.Name, ids, j.Public, comment)
 	if err != nil {
 		return "", false, err
 	}
@@ -353,6 +355,23 @@ func (g *generator) writePlaylist(j Job, existing []managedPlaylist, ids []strin
 		}
 	}
 	return id, false, nil
+}
+
+// createMarkedPlaylist creates a playlist and sets its comment, which holds the
+// marker. Without it, Cantilune would never recognize the playlist again, so the
+// playlist is deleted if the comment cannot be set.
+func createMarkedPlaylist(user, name string, songIDs []string, public bool, comment string) (string, error) {
+	id, err := createPlaylist(user, name, songIDs)
+	if err != nil {
+		return "", err
+	}
+	if err := updatePlaylistMeta(user, id, name, public, comment); err != nil {
+		if delErr := deletePlaylist(user, id); delErr != nil {
+			logf(pdk.LogWarn, "playlist %q (ID %s) of %s was created incompletely and has to be deleted manually: %v", name, id, user, delErr)
+		}
+		return "", err
+	}
+	return id, nil
 }
 
 // newestPlaylist returns the most recently changed playlist.
@@ -398,11 +417,7 @@ func archiveDate(pl playlist) time.Time {
 func (g *generator) archiveCopy(old managedPlaylist, songIDs []string) {
 	owner := g.ownerFor(old.Owner)
 	date := archiveDate(old.playlist)
-	id, err := createPlaylist(owner, archiveName(old.Name, date), songIDs)
-	if err == nil {
-		err = updatePlaylistMeta(owner, id, archiveName(old.Name, date), false, archiveComment(old.situationID, date))
-	}
-	if err != nil {
+	if _, err := createMarkedPlaylist(owner, archiveName(old.Name, date), songIDs, false, archiveComment(old.situationID, date)); err != nil {
 		logf(pdk.LogWarn, "could not archive %q: %v", old.Name, err)
 	}
 }
