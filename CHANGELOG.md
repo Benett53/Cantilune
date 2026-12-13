@@ -4,6 +4,8 @@ All notable changes to Cantilune. The format is based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.4.2] – 2026-12-13
+
 ### Fixed
 - If setting the comment of a newly created playlist or archive copy failed, it stayed without the Cantilune marker and was never updated or removed, and the next run created another one. Such a playlist is now deleted again, and the previous one is kept until its replacement is complete.
 - Custom situations with repeated names could share one playlist with another situation, for example "Rock", "Rock" and "Rock 2". Every custom situation now has its own.
