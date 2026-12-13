@@ -621,3 +621,50 @@ func TestHistoryKeepsAllRunsOfADay(t *testing.T) {
 		t.Errorf("history has %d songs, want %d", len(recent), len(used))
 	}
 }
+
+// If the playlists of a user cannot be read, an existing playlist must not be
+// mistaken for a missing one.
+func TestUnreadablePlaylistsCreateNoDuplicate(t *testing.T) {
+	cat := mustCatalog(t)
+	f := newFakeServer()
+	f.addSongs("Hardstyle", 200, func(i int, s *song) { s.Artist = fmt.Sprintf("Artist %d", i) })
+	useFake(t, f)
+	defer func() { nowFn = func() time.Time { return testNow } }()
+
+	cfg := onlyEnabled(cat, map[string]string{"gym": "Hardstyle ⚡"})
+	cfg[catalog.KeyAudience] = catalog.AudiencePersonal
+	settings := loadSettings(mapConfig(cfg), cat)
+	ids := func() map[string]string {
+		out := map[string]string{}
+		for _, p := range f.byName("🎧 Gym Hardstyle ⚡") {
+			out[p.ID] = p.Owner
+		}
+		return out
+	}
+	if err := newGenerator(cat, settings, false).run(); err != nil {
+		t.Fatal(err)
+	}
+	first := ids()
+
+	for day, failing := range []string{"getPlaylists?u=bob", ""} {
+		nowFn = func() time.Time { return testNow.Add(time.Duration(day+1) * 24 * time.Hour) }
+		f.failing = failing
+		if err := newGenerator(cat, settings, false).run(); err != nil {
+			t.Fatal(err)
+		}
+		if got := ids(); fmt.Sprint(got) != fmt.Sprint(first) {
+			t.Errorf("day %d: playlists changed from %v to %v", day+1, first, got)
+		}
+		for _, p := range f.byName("🎧 Gym Hardstyle ⚡") {
+			if wantChanged := failing == "" || p.Owner != "bob"; p.Changed.Equal(nowFn()) != wantChanged {
+				t.Errorf("day %d: playlist of %s changed at %v, want updated today: %v", day+1, p.Owner, p.Changed, wantChanged)
+			}
+		}
+	}
+
+	// If nothing could be generated, the run reports the error.
+	f.failing = "getPlaylists?"
+	if err := newGenerator(cat, settings, false).run(); err == nil {
+		t.Error("expected an error when no playlists can be read")
+	}
+}

@@ -52,6 +52,8 @@ type archivedPlaylist struct {
 type playlistIndex struct {
 	managed  map[string][]managedPlaylist // by situation ID
 	archived []archivedPlaylist
+	// unreadable holds the users (lowercase) whose playlists could not be read.
+	unreadable map[string]bool
 }
 
 func (idx playlistIndex) forOwner(situationID, owner string) []managedPlaylist {
@@ -117,6 +119,12 @@ func (g *generator) run() error {
 	// empty: no matching songs; the previous playlist is kept, which is not an error.
 	created, updated, unchanged, previewed, empty := 0, 0, 0, 0, 0
 	for _, j := range ready {
+		// An existing playlist would look missing and be created a second time.
+		if idx.unreadable[strings.ToLower(j.User)] {
+			logf(pdk.LogError, "%s for %s skipped: existing playlists could not be read", j.Name, j.User)
+			failed++
+			continue
+		}
 		existing := idx.forOwner(j.ID, j.User)
 		if g.startup && !g.cfg.DryRun && isUpToDate(existing, j) {
 			unchanged++
@@ -257,12 +265,13 @@ func (g *generator) scanPlaylists(extraUsers []string) playlistIndex {
 		}
 	}
 
-	idx := playlistIndex{managed: map[string][]managedPlaylist{}}
+	idx := playlistIndex{managed: map[string][]managedPlaylist{}, unreadable: map[string]bool{}}
 	seen := map[string]bool{}
 	for _, user := range users {
 		lists, err := fetchOwnPlaylists(user)
 		if err != nil {
 			logf(pdk.LogWarn, "could not read playlists of %q: %v", user, err)
+			idx.unreadable[strings.ToLower(user)] = true
 			continue
 		}
 		for _, pl := range lists {
