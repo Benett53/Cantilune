@@ -20,6 +20,15 @@ var genreAliases = map[string]string{
 	"worldmusic":  "world",
 }
 
+// maxGenreAlias is the length of the longest spelling in genreAliases.
+var maxGenreAlias = func() int {
+	longest := 0
+	for spelling := range genreAliases {
+		longest = max(longest, len(spelling))
+	}
+	return longest
+}()
+
 // genreQuality describes how well a genre name fits a wanted genre.
 type genreQuality int
 
@@ -71,6 +80,13 @@ func normalizeGenre(s string) string {
 	return joinGenreWords(genreWords(s))
 }
 
+// equalsGenre reports whether words, which have size bytes in total, form the
+// normalized genre. Words are only joined if their size allows a match, which
+// keeps the comparison fast for very long names.
+func equalsGenre(words []string, size int, genre string) bool {
+	return (size == len(genre) || size <= maxGenreAlias) && joinGenreWords(words) == genre
+}
+
 // matchGenre compares a genre name with a wanted genre. A sub-genre must end
 // with the wanted genre as whole words, preceded by a qualifier of at least
 // two characters: "Euphoric Hardstyle" fits "Hardstyle" and "Deep House" fits
@@ -86,8 +102,18 @@ func matchGenre(name, wanted string) genreQuality {
 	if joinGenreWords(words) == nw {
 		return exactGenre
 	}
-	for k := 1; k < len(words); k++ {
-		if len(strings.Join(words[:k], "")) >= 2 && joinGenreWords(words[k:]) == nw {
+	total := 0
+	for _, w := range words {
+		total += len(w)
+	}
+	limit := max(len(nw), maxGenreAlias)
+	size := 0 // of words[k:]
+	for k := len(words) - 1; k > 0; k-- {
+		size += len(words[k])
+		if size > limit || total-size < 2 {
+			break
+		}
+		if equalsGenre(words[k:], size, nw) {
 			return subGenre
 		}
 	}
@@ -132,9 +158,15 @@ func containsGenre(name, excluded string) bool {
 	if nx == "" {
 		return false
 	}
-	for i := 0; i < len(words); i++ {
+	limit := max(len(nx), maxGenreAlias)
+	for i := range words {
+		size := 0 // of words[i:j]
 		for j := i + 1; j <= len(words); j++ {
-			if joinGenreWords(words[i:j]) == nx {
+			size += len(words[j-1])
+			if size > limit {
+				break
+			}
+			if equalsGenre(words[i:j], size, nx) {
 				return true
 			}
 		}
