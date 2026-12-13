@@ -4,6 +4,8 @@ All notable changes to Cantilune. The format is based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.4.1] – 2026-12-13
+
 ### Fixed
 - *Learn from playlist edits*: if Navidrome could not return the songs of a playlist, every song counted as removed by the user and was avoided for 60 days. Cantilune now learns nothing from a playlist it could not read.
 - *Avoid repeats*: with several runs on one day, for example with a custom schedule, only the songs of the last run were remembered. All playlists of a day now count, up to 1,000 songs per day.
