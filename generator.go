@@ -123,8 +123,8 @@ func (g *generator) run() error {
 			continue
 		}
 
-		current := g.playlistSongs(existing)
-		if g.cfg.LearnFromEdits && !g.cfg.DryRun && len(existing) > 0 {
+		current, readable := g.playlistSongs(existing)
+		if readable && g.cfg.LearnFromEdits && !g.cfg.DryRun && len(existing) > 0 {
 			if removed, added := g.learnFromEdits(j.ID, j.User, existing, current); removed+added > 0 {
 				logf(pdk.LogInfo, "%s for %s: learned from playlist edits (%d removed, %d added)", j.Name, j.User, removed, added)
 			}
@@ -449,20 +449,23 @@ func (g *generator) deleteManaged(pl playlist) bool {
 	return true
 }
 
-// playlistSongs returns the songs currently in the given playlists.
-func (g *generator) playlistSongs(existing []managedPlaylist) map[string]bool {
-	songs := map[string]bool{}
+// playlistSongs returns the songs currently in the given playlists. complete is
+// false if a playlist could not be read; songs missing from the result were then
+// not necessarily removed by the user.
+func (g *generator) playlistSongs(existing []managedPlaylist) (songs map[string]bool, complete bool) {
+	songs, complete = map[string]bool{}, true
 	for _, pl := range existing {
 		ids, err := fetchPlaylistSongIDs(g.ownerFor(pl.Owner), pl.ID)
 		if err != nil {
-			logf(pdk.LogDebug, "could not read songs of %q: %v", pl.Name, err)
+			logf(pdk.LogWarn, "could not read songs of %q, edits are not learned: %v", pl.Name, err)
+			complete = false
 			continue
 		}
 		for _, id := range ids {
 			songs[id] = true
 		}
 	}
-	return songs
+	return songs, complete
 }
 
 func isUpToDate(existing []managedPlaylist, j Job) bool {

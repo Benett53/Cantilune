@@ -546,3 +546,44 @@ func TestReadOnlyPlaylistIsReplacedByNewOne(t *testing.T) {
 		t.Errorf("expected a new playlist replacing the read-only one, got %+v", lists)
 	}
 }
+
+// If the songs of the playlist cannot be read, the playlist must not look as if
+// the user had removed every song.
+func TestUnreadablePlaylistIsNotLearnedAsRemoved(t *testing.T) {
+	cat := mustCatalog(t)
+	f := newFakeServer()
+	f.addSongs("Rock", 120, func(i int, s *song) { s.Artist = fmt.Sprintf("Artist %d", i) })
+	useFake(t, f)
+	defer func() { nowFn = func() time.Time { return testNow } }()
+
+	cfg := customOnly(cat, `[{"name":"Rock Test","genres":["Rock"],"trackCount":20}]`)
+	settings := loadSettings(mapConfig(cfg), cat)
+	if err := newGenerator(cat, settings, false).run(); err != nil {
+		t.Fatal(err)
+	}
+
+	nowFn = func() time.Time { return testNow.Add(24 * time.Hour) }
+	f.failing = "getPlaylist?"
+	g := newGenerator(cat, settings, false)
+	if err := g.run(); err != nil {
+		t.Fatal(err)
+	}
+	if feedback := g.loadFeedback("custom-rock-test", "admin"); len(feedback) != 0 {
+		t.Errorf("unreadable playlist recorded as %d edits: %v", len(feedback), feedback)
+	}
+	if lists := f.byName("🎧 Rock Test"); len(lists) != 1 || len(lists[0].songIDs) != 20 {
+		t.Errorf("playlist was not updated: %+v", lists)
+	}
+
+	// Once the playlist is readable again, real edits are learned, including an emptied playlist.
+	f.failing = ""
+	nowFn = func() time.Time { return testNow.Add(48 * time.Hour) }
+	f.byName("🎧 Rock Test")[0].songIDs = nil
+	g = newGenerator(cat, settings, false)
+	if err := g.run(); err != nil {
+		t.Fatal(err)
+	}
+	if feedback := g.loadFeedback("custom-rock-test", "admin"); len(feedback) != 20 {
+		t.Errorf("expected 20 removed songs, got %v", feedback)
+	}
+}

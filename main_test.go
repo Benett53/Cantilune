@@ -335,6 +335,7 @@ type fakeServer struct {
 	rng       *rand.Rand
 	kv        map[string][]byte
 	readOnly  map[string]bool // playlists whose songs cannot be replaced
+	failing   string          // calls starting with this prefix fail, e.g. "getPlaylists?u=bob"
 
 	// genre index, rebuilt when songs change
 	indexed int
@@ -433,6 +434,9 @@ func (f *fakeServer) callIndex(prefix string) int {
 
 func (f *fakeServer) call(uri string) (string, error) {
 	f.calls = append(f.calls, uri)
+	if f.failing != "" && strings.HasPrefix(uri, f.failing) {
+		return "", fmt.Errorf("database is locked")
+	}
 	endpoint, rawQuery, _ := strings.Cut(uri, "?")
 	q, err := url.ParseQuery(rawQuery)
 	if err != nil {

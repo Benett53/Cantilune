@@ -2,6 +2,11 @@
 
 All notable changes to Cantilune. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- *Learn from playlist edits*: if Navidrome could not return the songs of a playlist, every song counted as removed by the user and was avoided for 60 days. Cantilune now learns nothing from a playlist it could not read.
+
 ## [1.4.0] – 2026-10-18
 
 ### Changed
