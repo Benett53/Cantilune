@@ -668,3 +668,26 @@ func TestUnreadablePlaylistsCreateNoDuplicate(t *testing.T) {
 		t.Error("expected an error when no playlists can be read")
 	}
 }
+
+func TestHistoryPerDayIsLimited(t *testing.T) {
+	f := newFakeServer()
+	useFake(t, f)
+	g := newGenerator(mustCatalog(t), Settings{HistoryDays: 7}, false)
+	var last []string
+	for run := 0; run < 5; run++ {
+		last = nil
+		for i := 0; i < 400; i++ {
+			last = append(last, fmt.Sprintf("song-%d-%d", run, i))
+		}
+		g.saveHistory("test", "admin", last)
+	}
+	recent := g.loadHistory("test", "admin")
+	if len(recent) != maxHistoryPerDay {
+		t.Errorf("stored %d songs, want %d", len(recent), maxHistoryPerDay)
+	}
+	for _, id := range last {
+		if _, ok := recent[id]; !ok {
+			t.Fatalf("%s of the last run was dropped", id)
+		}
+	}
+}
