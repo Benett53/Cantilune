@@ -4,6 +4,8 @@ All notable changes to Cantilune. The format is based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.4.3] – 2026-12-13
+
 ### Fixed
 - Comparing genres took seconds to minutes if a genre tag contained thousands of words. The time now stays short for any tag length; the results are the same.
 
