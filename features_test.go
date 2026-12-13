@@ -587,3 +587,37 @@ func TestUnreadablePlaylistIsNotLearnedAsRemoved(t *testing.T) {
 		t.Errorf("expected 20 removed songs, got %v", feedback)
 	}
 }
+
+// Several runs on one day (custom schedule, changed settings) must all count for
+// "Avoid repeats", not only the last one.
+func TestHistoryKeepsAllRunsOfADay(t *testing.T) {
+	cat := mustCatalog(t)
+	f := newFakeServer()
+	f.addSongs("Rock", 200, func(i int, s *song) { s.Artist = fmt.Sprintf("Artist %d", i) })
+	useFake(t, f)
+	defer func() { nowFn = func() time.Time { return testNow } }()
+
+	cfg := customOnly(cat, `[{"name":"Rock Test","genres":["Rock"],"trackCount":20}]`)
+	settings := loadSettings(mapConfig(cfg), cat)
+	used := map[string]bool{}
+	for run := 0; run < 3; run++ {
+		nowFn = func() time.Time { return testNow.Add(time.Duration(run) * 6 * time.Hour) }
+		if err := newGenerator(cat, settings, false).run(); err != nil {
+			t.Fatal(err)
+		}
+		for _, id := range f.byName("🎧 Rock Test")[0].songIDs {
+			used[id] = true
+		}
+	}
+
+	nowFn = func() time.Time { return testNow.Add(24 * time.Hour) }
+	recent := newGenerator(cat, settings, false).loadHistory("custom-rock-test", "admin")
+	for id := range used {
+		if age, ok := recent[id]; !ok || age != 1 {
+			t.Errorf("%s was in a playlist yesterday, but history has age %d (found %v)", id, age, ok)
+		}
+	}
+	if len(recent) != len(used) {
+		t.Errorf("history has %d songs, want %d", len(recent), len(used))
+	}
+}

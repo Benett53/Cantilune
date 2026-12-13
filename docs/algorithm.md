@@ -102,7 +102,7 @@ After each playlist the log reports:
 |---|---|
 | exact genre | Share of songs tagged exactly with a wanted genre |
 | different artists | Distinct artists divided by songs |
-| repeats | Share of songs that were in the previous playlist |
+| repeats | Share of songs that were in the previous playlist or in another one generated the same day |
 | coherence | `1 − average distance between neighbouring songs / 2.4` |
 
 Tests check these metrics on generated libraries: with history enabled, repeats compared to the previous day drop from 310 to 77 songs over 14 days (5 runs, 30 of 200 songs a day), and chained order reaches a coherence of 0.95 compared to 0.35 for random order.

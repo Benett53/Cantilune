@@ -11,7 +11,7 @@ import (
 // Data kept in Navidrome's key-value store. Every key is scoped by situation
 // and playlist owner, so personal playlists never mix data of different users.
 //
-//	hist:<situation>:<user>:<YYYY-MM-DD>  song IDs of the playlist generated that day
+//	hist:<situation>:<user>:<YYYY-MM-DD>  song IDs of the playlists generated that day, newest first
 //	gen:<situation>:<user>                "pl:<playlist ID>" and the song IDs of the
 //	                                      playlist Cantilune generated last
 //	fb:<situation>:<user>:<songID>        "-" removed or "+" added by the user
@@ -24,6 +24,8 @@ const (
 	dateLayout      = "2006-01-02"
 	feedbackDays    = 60
 	generatedDays   = 400
+	// Limits the stored songs per day, situation and user for very frequent schedules.
+	maxHistoryPerDay = 1000
 )
 
 // storePrefixes lists all key prefixes Cantilune writes.
@@ -67,11 +69,26 @@ func (g *generator) loadHistory(situationID, user string) map[string]int {
 	return recent
 }
 
+// saveHistory adds the songs to the history of today. Songs of earlier runs on
+// the same day are kept, the oldest are dropped beyond maxHistoryPerDay.
 func (g *generator) saveHistory(situationID, user string, songIDs []string) {
 	if g.cfg.HistoryDays <= 0 {
 		return
 	}
-	if err := kvSetTTL(historyKey(situationID, user, nowFn()), joinIDs(songIDs), ttlDays(g.cfg.HistoryDays+1)); err != nil {
+	key := historyKey(situationID, user, nowFn())
+	earlier, err := kvGetMany([]string{key})
+	if err != nil {
+		logf(pdk.LogWarn, "could not read today's history for %q: %v", situationID, err)
+	}
+	var ids []string
+	seen := map[string]bool{}
+	for _, id := range append(append([]string{}, songIDs...), splitIDs(earlier[key])...) {
+		if !seen[id] && len(ids) < maxHistoryPerDay {
+			seen[id] = true
+			ids = append(ids, id)
+		}
+	}
+	if err := kvSetTTL(key, joinIDs(ids), ttlDays(g.cfg.HistoryDays+1)); err != nil {
 		logf(pdk.LogWarn, "could not save history for %q: %v", situationID, err)
 	}
 }

@@ -270,7 +270,7 @@ Cantilune uses Navidrome's key-value store (`plugins/cantilune/kvstore.db`). It 
 
 | Data | Kept for |
 |---|---|
-| Songs of each generated playlist per day | *Avoid repeats* + 1 day |
+| Songs of the playlists generated per day (at most 1,000 per situation) | *Avoid repeats* + 1 day |
 | ID and songs of the current playlist, to detect your edits | 400 days |
 | Songs you removed or added | 60 days |
 
