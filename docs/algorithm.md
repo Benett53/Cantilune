@@ -114,7 +114,7 @@ Cantilune has no A/B testing: it cannot observe how users react to a playlist be
 With *Log why each song was chosen* enabled, every song gets a log line with its weight and the factor groups:
 
 ```
-🎧 Gym Hardstyle ⚡ for admin #1: Example Artist – Example Track [Hardstyle] weight 3.60 = genre 1.00 × tempo/energy/mood 2.00 × favorites/ratings 1.80 × variety 1.00 × edits 1.00
+Gym Hardstyle for admin #1: Example Artist – Example Track [Hardstyle] weight 3.60 = genre 1.00 × tempo/energy/mood 2.00 × favorites/ratings 1.80 × variety 1.00 × edits 1.00
 ```
 
 With *Preview only* enabled, Cantilune performs the whole selection and writes the log lines, but does not create, change or delete playlists and does not store anything.

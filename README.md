@@ -19,11 +19,11 @@ Cantilune creates fresh playlists every day for situations such as working out, 
 The name combines *canticle* (song) and *lune* (French for moon).
 
 ```
-🎧 Gym Hardstyle ⚡
-🎧 Driving 🚗
-🎧 Cooking Jazz & Soul 🎷
-🎧 Studying Lo-Fi ☕
-🎧 Sleep Ambient 🌌
+Gym Hardstyle
+Driving
+Cooking Jazz & Soul
+Studying Lo-Fi
+Sleep Ambient
 ```
 
 ## Contents
@@ -111,13 +111,13 @@ All settings are made in the Navidrome web UI.
 
 | Setting | Default | Description |
 |---|---|---|
-| Prefix | `🎧` | Placed before every playlist name |
+| Prefix | empty | Optional text before every playlist name, for example to group the playlists in the list |
 | Owner | empty | User who owns the playlists; empty means the first permitted admin |
 | Tracks per playlist | `50` | 1 to 500, can be overridden per situation |
 | Playlists for | Shared | **Shared:** one playlist per situation, owned by the owner and based on the owner's favorites and history. **Personal:** a private playlist for every permitted user, based on that user's own data. |
 | Playlist language | English | Language of situation and preset names in playlist names (English or Deutsch) |
 | Make playlists public | on | Shared playlists are visible to all users; personal playlists are always private |
-| Show preset in playlist name | on | `🎧 Gym Hardstyle ⚡` instead of `🎧 Gym ⚡` |
+| Show preset in playlist name | on | `Gym Hardstyle` instead of `Gym` |
 
 ### Schedule
 
@@ -204,10 +204,12 @@ Situations marked with ● are enabled after installation.
 | | Rainy Day | Melancholy, Jazz, Trip-Hop |
 | Social & Mood | ● Party | Mix, Dance & EDM, HipHop & R&B, 2000s, 90s, Schlager & Party Hits |
 | | Dinner Party | Jazz, Soul & Funk, Lounge, Latin |
-| | BBQ & Summer | Mix, Reggae & Dancehall, Latin & Afro, Rock, HipHop |
-| | Date Night | Soul & R&B, Jazz, Acoustic, Ballads |
+| | BBQ | Mix, Reggae & Dancehall, Latin & Afro, Rock, HipHop |
+| | Romantic | Soul & R&B, Jazz, Acoustic, Ballads |
 | | With Kids | Kids Songs, Film & Musical, Feel-Good Pop |
 | | Motivation | Epic, Rock, HipHop, Pop |
+
+Playlist names consist of the situation and the preset, without emoji. *Mix* is left out, and a few presets appear under a plainer name: Sing-Along, Pop Hits and Feel-Good Pop as Pop, Good Mood as Upbeat, Gentle as Calm, Power as Energetic, Epic as Orchestral, Schlager & Party Hits as Schlager & Party.
 
 The *Mix* preset combines the genres of all other presets of a situation. The exact genres and filters are defined in [`catalog/presets.json`](catalog/presets.json).
 
@@ -247,7 +249,7 @@ All factors, formulas and quality metrics are documented in [docs/algorithm.md](
 Enable *Log why each song was chosen*. Every song then gets a line in the Navidrome log:
 
 ```
-🎧 Gym Hardstyle ⚡ for admin #1: Example Artist – Example Track [Hardstyle] weight 3.60 = genre 1.00 × tempo/energy/mood 2.00 × favorites/ratings 1.80 × variety 1.00 × edits 1.00
+Gym Hardstyle for admin #1: Example Artist – Example Track [Hardstyle] weight 3.60 = genre 1.00 × tempo/energy/mood 2.00 × favorites/ratings 1.80 × variety 1.00 × edits 1.00
 ```
 
 To try settings without changing any playlist, enable *Preview only* and save.
@@ -297,7 +299,7 @@ Navidrome does not notify plugins when they are removed. To avoid leftover playl
 After each run, Cantilune writes one line per playlist to the Navidrome log:
 
 ```
-🎧 Gym Hardstyle ⚡ for admin: 50 songs · Genres: Hardstyle (212), Euphoric Hardstyle (40) · not in library: Rawstyle, Gabber · candidates: 252 · filtered: duration 7, intro/skit 4 · metadata: 31 with BPM, 50 with ReplayGain, 9 favorites · quality: 86% exact genre, 94% different artists, 4% repeats, coherence 81%
+Gym Hardstyle for admin: 50 songs · Genres: Hardstyle (212), Euphoric Hardstyle (40) · not in library: Rawstyle, Gabber · candidates: 252 · filtered: duration 7, intro/skit 4 · metadata: 31 with BPM, 50 with ReplayGain, 9 favorites · quality: 86% exact genre, 94% different artists, 4% repeats, coherence 81%
 ```
 
 | Log message | Cause and solution |

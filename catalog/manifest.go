@@ -158,8 +158,8 @@ func BuildManifestFor(version, website string) ([]byte, error) {
 	}
 
 	props := obj{
-		{KeyPrefix, obj{{"type", "string"}, {"title", "Prefix"}, {"description", "Placed before every playlist name, e.g. 🎧, 🌙 or ✨."}, {"minLength", 1}, {"default", DefaultPrefix}}},
-		{KeyShowPresetInName, obj{{"type", "boolean"}, {"title", "Show preset in playlist name (e.g. \"Gym Hardstyle ⚡\")"}, {"default", true}}},
+		{KeyPrefix, obj{{"type", "string"}, {"title", "Prefix"}, {"description", "Optional text before every playlist name, empty = none"}, {"default", DefaultPrefix}}},
+		{KeyShowPresetInName, obj{{"type", "boolean"}, {"title", "Show preset in playlist name (e.g. \"Gym Hardstyle\")"}, {"default", true}}},
 		{KeyDefaultUser, obj{{"type", "string"}, {"title", "Owner"}, {"description", "User who owns the playlists. Empty = first permitted admin."}, {"default", ""}}},
 		{KeyTrackCount, intProp("Tracks per playlist", "", 1, 500, DefaultTrackCount)},
 		{KeyPublicPlaylists, obj{{"type", "boolean"}, {"title", "Make playlists public (visible to all users)"}, {"default", true}}},

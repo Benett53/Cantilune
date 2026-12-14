@@ -78,7 +78,7 @@
       "defaults": { "energy": "medium", "flow": "shuffle", "maxDuration": 600 },
       "presets": [
         { "name": "Classics", "nameDe": "Klassiker", "emoji": "🎸", "genres": ["Classic Rock", "Rock", "Soft Rock", "Country Rock"], "toYear": 1999 },
-        { "name": "Sing-Along", "nameDe": "Mitsingen", "emoji": "🎤", "genres": ["Pop", "Pop Rock", "Dance Pop"] },
+        { "name": "Sing-Along", "nameDe": "Mitsingen", "title": "Pop", "titleDe": "Pop", "emoji": "🎤", "genres": ["Pop", "Pop Rock", "Dance Pop"] },
         { "name": "Indie", "emoji": "🌿", "genres": ["Indie", "Indie Rock", "Indie Pop", "Alternative"] },
         { "name": "Country", "emoji": "🤠", "genres": ["Country", "Americana", "Southern Rock", "Bluegrass"] }
       ]
@@ -137,9 +137,9 @@
       "id": "aufwachen", "name": "Waking Up", "nameDe": "Aufwachen", "emoji": "🌅", "category": "zuhause", "enabled": false,
       "defaults": { "flow": "rising" },
       "presets": [
-        { "name": "Good Mood", "nameDe": "Gute Laune", "emoji": "☀️", "genres": ["Pop", "Funk", "Soul", "Reggae", "Indie Pop"], "energy": "medium" },
-        { "name": "Gentle", "nameDe": "Sanft", "emoji": "🌤️", "genres": ["Acoustic", "Folk", "Singer-Songwriter", "Ambient"], "energy": "low" },
-        { "name": "Power", "emoji": "⚡", "genres": ["Dance", "Pop", "Rock", "EDM"], "energy": "high" }
+        { "name": "Good Mood", "nameDe": "Gute Laune", "title": "Upbeat", "titleDe": "Fröhlich", "emoji": "☀️", "genres": ["Pop", "Funk", "Soul", "Reggae", "Indie Pop"], "energy": "medium" },
+        { "name": "Gentle", "nameDe": "Sanft", "title": "Calm", "titleDe": "Ruhig", "emoji": "🌤️", "genres": ["Acoustic", "Folk", "Singer-Songwriter", "Ambient"], "energy": "low" },
+        { "name": "Power", "title": "Energetic", "titleDe": "Energiegeladen", "emoji": "⚡", "genres": ["Dance", "Pop", "Rock", "EDM"], "energy": "high" }
       ]
     },
     {
@@ -147,7 +147,7 @@
       "defaults": { "energy": "high", "flow": "shuffle", "maxDuration": 420 },
       "presets": [
         { "name": "Mix", "mix": true },
-        { "name": "Pop Hits", "nameDe": "Pop-Hits", "emoji": "🎶", "genres": ["Pop", "Dance Pop", "Dance"] },
+        { "name": "Pop Hits", "nameDe": "Pop-Hits", "title": "Pop", "titleDe": "Pop", "emoji": "🎶", "genres": ["Pop", "Dance Pop", "Dance"] },
         { "name": "Disco & Funk", "emoji": "🕺", "genres": ["Disco", "Funk", "Nu Disco"] },
         { "name": "Rock", "emoji": "🎸", "genres": ["Rock", "Pop Rock", "Punk"] },
         { "name": "2000s", "nameDe": "2000er", "emoji": "💿", "fromYear": 2000, "toYear": 2012 }
@@ -157,7 +157,7 @@
       "id": "duschen", "name": "Shower", "nameDe": "Duschen", "emoji": "🚿", "category": "zuhause", "enabled": false,
       "defaults": { "energy": "medium", "flow": "shuffle", "maxDuration": 360 },
       "presets": [
-        { "name": "Sing-Along", "nameDe": "Mitsingen", "emoji": "🎤", "genres": ["Pop", "Pop Rock", "Dance Pop"] },
+        { "name": "Sing-Along", "nameDe": "Mitsingen", "title": "Pop", "titleDe": "Pop", "emoji": "🎤", "genres": ["Pop", "Pop Rock", "Dance Pop"] },
         { "name": "Power Ballads", "nameDe": "Power-Balladen", "emoji": "🎸", "genres": ["Soft Rock", "Power Pop", "Ballad", "Pop Rock"] },
         { "name": "German", "nameDe": "Deutsch", "emoji": "🇩🇪", "genres": ["Deutschpop", "Schlager", "Neue Deutsche Welle"] }
       ]
@@ -263,11 +263,11 @@
         { "name": "HipHop & R&B", "emoji": "🎤", "genres": ["Hip-Hop", "Rap", "R&B", "Trap", "Afrobeats"] },
         { "name": "2000s", "nameDe": "2000er", "emoji": "💿", "fromYear": 2000, "toYear": 2012 },
         { "name": "90s", "nameDe": "90er", "emoji": "📼", "fromYear": 1990, "toYear": 1999 },
-        { "name": "Schlager & Party Hits", "nameDe": "Schlager & Partyhits", "emoji": "🍻", "genres": ["Schlager", "Party", "Discofox", "Après-Ski", "Ballermann"] }
+        { "name": "Schlager & Party Hits", "nameDe": "Schlager & Partyhits", "title": "Schlager & Party", "titleDe": "Schlager & Party", "emoji": "🍻", "genres": ["Schlager", "Party", "Discofox", "Après-Ski", "Ballermann"] }
       ]
     },
     {
-      "id": "dinner", "name": "Dinner Party", "nameDe": "Dinner mit Gästen", "emoji": "🥂", "category": "gesellschaft", "enabled": false,
+      "id": "dinner", "name": "Dinner Party", "nameDe": "Abendessen mit Gästen", "emoji": "🥂", "category": "gesellschaft", "enabled": false,
       "defaults": { "energy": "low", "flow": "shuffle", "excludeExplicit": true },
       "presets": [
         { "name": "Jazz", "emoji": "🎷", "genres": ["Jazz", "Vocal Jazz", "Swing"] },
@@ -277,7 +277,7 @@
       ]
     },
     {
-      "id": "grillen", "name": "BBQ & Summer", "nameDe": "Grillen & Sommer", "emoji": "☀️", "category": "gesellschaft", "enabled": false,
+      "id": "grillen", "name": "BBQ", "nameDe": "Grillen", "emoji": "☀️", "category": "gesellschaft", "enabled": false,
       "defaults": { "energy": "medium", "flow": "shuffle" },
       "presets": [
         { "name": "Mix", "mix": true },
@@ -288,7 +288,7 @@
       ]
     },
     {
-      "id": "romantik", "name": "Date Night", "nameDe": "Date & Romantik", "emoji": "🌹", "category": "gesellschaft", "enabled": false,
+      "id": "romantik", "name": "Romantic", "nameDe": "Romantik", "emoji": "🌹", "category": "gesellschaft", "enabled": false,
       "defaults": { "energy": "low", "flow": "shuffle" },
       "presets": [
         { "name": "Soul & R&B", "emoji": "🎙️", "genres": ["R&B", "Soul", "Neo Soul", "Slow Jam"] },
@@ -303,14 +303,14 @@
       "presets": [
         { "name": "Kids Songs", "nameDe": "Kinderlieder", "emoji": "🧸", "genres": ["Kinderlieder", "Children's Music", "Kids", "Children"] },
         { "name": "Film & Musical", "emoji": "🎬", "genres": ["Soundtrack", "Disney", "Musical"] },
-        { "name": "Feel-Good Pop", "nameDe": "Gute-Laune-Pop", "emoji": "🎶", "genres": ["Pop", "Dance Pop"] }
+        { "name": "Feel-Good Pop", "nameDe": "Gute-Laune-Pop", "title": "Pop", "titleDe": "Pop", "emoji": "🎶", "genres": ["Pop", "Dance Pop"] }
       ]
     },
     {
       "id": "motivation", "name": "Motivation", "emoji": "🚀", "category": "gesellschaft", "enabled": false,
       "defaults": { "energy": "high", "flow": "rising" },
       "presets": [
-        { "name": "Epic", "nameDe": "Episch", "emoji": "🎬", "genres": ["Soundtrack", "Epic", "Orchestral", "Trailer Music", "Score"] },
+        { "name": "Epic", "nameDe": "Episch", "title": "Orchestral", "titleDe": "Orchestral", "emoji": "🎬", "genres": ["Soundtrack", "Epic", "Orchestral", "Trailer Music", "Score"] },
         { "name": "Rock", "emoji": "🎸", "genres": ["Rock", "Hard Rock", "Alternative Rock"] },
         { "name": "HipHop", "emoji": "🎤", "genres": ["Hip-Hop", "Rap"] },
         { "name": "Pop", "emoji": "🎶", "genres": ["Pop", "Dance Pop"] }

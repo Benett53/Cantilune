@@ -50,7 +50,7 @@ func TestPersonalPlaylistsPerUser(t *testing.T) {
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Fatal(err)
 	}
-	lists := f.byName("🎧 Gym Hardstyle ⚡")
+	lists := f.byName("Gym Hardstyle")
 	owners := map[string]bool{}
 	for _, p := range lists {
 		owners[p.Owner] = true
@@ -72,7 +72,7 @@ func TestPersonalPlaylistsPerUser(t *testing.T) {
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Fatal(err)
 	}
-	lists = f.byName("🎧 Gym Hardstyle ⚡")
+	lists = f.byName("Gym Hardstyle")
 	if len(lists) != 1 || lists[0].Owner != "admin" || !lists[0].public {
 		t.Errorf("expected one public playlist of admin, got %+v", lists)
 	}
@@ -98,7 +98,7 @@ func TestDryRunChangesNothing(t *testing.T) {
 	if len(f.kv) != 0 {
 		t.Errorf("preview stored data: %v", f.kv)
 	}
-	if !strings.Contains(strings.Join(*logs, "\n"), "preview 🎧 Gym Hardstyle ⚡ for admin (no changes made): 50 songs") {
+	if !strings.Contains(strings.Join(*logs, "\n"), "preview Gym Hardstyle for admin (no changes made): 50 songs") {
 		t.Errorf("preview result not logged:\n%s", strings.Join(*logs, "\n"))
 	}
 }
@@ -108,10 +108,10 @@ func TestArchiveKeepsReplacedPlaylists(t *testing.T) {
 	f := newFakeServer()
 	f.addSongs("Hardstyle", 120, nil)
 	f.playlists = []*fakePlaylist{
-		{playlist: playlist{ID: "old", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "#cl:gym:0000000a", Created: testNow.Add(-24 * time.Hour)}, public: true,
+		{playlist: playlist{ID: "old", Name: "Gym Hardstyle", Owner: "admin", Comment: "#cl:gym:0000000a", Created: testNow.Add(-24 * time.Hour)}, public: true,
 			songIDs: []string{"hardstyle-1", "hardstyle-2"}},
-		{playlist: playlist{ID: "archive-recent", Name: "🎧 Gym Hardstyle ⚡ (2026-09-12)", Owner: "admin", Comment: "Archived by Cantilune · #cla:gym:2026-09-12"}},
-		{playlist: playlist{ID: "archive-expired", Name: "🎧 Gym Hardstyle ⚡ (2026-09-01)", Owner: "admin", Comment: "Archived by Cantilune · #cla:gym:2026-09-01"}},
+		{playlist: playlist{ID: "archive-recent", Name: "Gym Hardstyle (2026-09-12)", Owner: "admin", Comment: "Archived by Cantilune · #cla:gym:2026-09-12"}},
+		{playlist: playlist{ID: "archive-expired", Name: "Gym Hardstyle (2026-09-01)", Owner: "admin", Comment: "Archived by Cantilune · #cla:gym:2026-09-01"}},
 	}
 	useFake(t, f)
 
@@ -121,19 +121,19 @@ func TestArchiveKeepsReplacedPlaylists(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The playlist keeps its ID and gets new songs; the previous songs are kept as a private copy.
-	current := f.byName("🎧 Gym Hardstyle ⚡")
+	current := f.byName("Gym Hardstyle")
 	if len(current) != 1 || current[0].ID != "old" || !current[0].public || len(current[0].songIDs) != 50 {
 		t.Fatalf("expected the existing public playlist with new songs, got %+v", current)
 	}
-	archived := f.byName("🎧 Gym Hardstyle ⚡ (2026-09-13)")
+	archived := f.byName("Gym Hardstyle (2026-09-13)")
 	if len(archived) != 1 || archived[0].public || !strings.Contains(archived[0].Comment, "#cla:gym:2026-09-13") ||
 		strings.Join(archived[0].songIDs, ",") != "hardstyle-1,hardstyle-2" {
 		t.Errorf("previous songs were not archived: %+v", archived)
 	}
-	if len(f.byName("🎧 Gym Hardstyle ⚡ (2026-09-12)")) != 1 {
+	if len(f.byName("Gym Hardstyle (2026-09-12)")) != 1 {
 		t.Error("archive within the archive period was deleted")
 	}
-	if len(f.byName("🎧 Gym Hardstyle ⚡ (2026-09-01)")) != 0 {
+	if len(f.byName("Gym Hardstyle (2026-09-01)")) != 0 {
 		t.Error("expired archive was not deleted")
 	}
 }
@@ -150,7 +150,7 @@ func TestLearnFromEdits(t *testing.T) {
 	if err := newGenerator(cat, settings, false).run(); err != nil {
 		t.Fatal(err)
 	}
-	lists := f.byName("🎧 Rock Test")
+	lists := f.byName("Rock Test")
 	if len(lists) != 1 || len(lists[0].songIDs) != 20 {
 		t.Fatalf("first run: %+v", lists)
 	}
@@ -175,7 +175,7 @@ func TestLearnFromEdits(t *testing.T) {
 	if feedback["jazz-1"] != 1 || feedback["jazz-2"] != 1 {
 		t.Errorf("added songs not recorded: %v", feedback)
 	}
-	next := f.byName("🎧 Rock Test")
+	next := f.byName("Rock Test")
 	if len(next) != 1 {
 		t.Fatalf("second run: %+v", next)
 	}
@@ -226,7 +226,7 @@ func TestLearnFromEditsAfterReenabling(t *testing.T) {
 
 	// Stored songs of another playlist are ignored as well.
 	f.kv[generatedPrefix+"custom-rock-test:admin"] = joinIDs([]string{playlistIDLine + "gone", "rock-1", "rock-2"})
-	existing := []managedPlaylist{{playlist: playlist{ID: f.byName("🎧 Rock Test")[0].ID}}}
+	existing := []managedPlaylist{{playlist: playlist{ID: f.byName("Rock Test")[0].ID}}}
 	if removed, added := g.learnFromEdits("custom-rock-test", "admin", existing, map[string]bool{"rock-3": true}); removed+added != 0 {
 		t.Errorf("learned from a different playlist: %d removed, %d added", removed, added)
 	}
@@ -283,7 +283,7 @@ func TestLogDetailsExplainsEverySong(t *testing.T) {
 	}
 	explained := 0
 	for _, l := range *logs {
-		if strings.Contains(l, "🎧 Rock Test for admin #") && strings.Contains(l, "weight") && strings.Contains(l, "genre") {
+		if strings.Contains(l, "Rock Test for admin #") && strings.Contains(l, "weight") && strings.Contains(l, "genre") {
 			explained++
 		}
 	}
@@ -303,11 +303,11 @@ func TestGermanPlaylistNames(t *testing.T) {
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Fatal(err)
 	}
-	lists := f.byName("🎧 Lernen Klassik 🎻")
+	lists := f.byName("Lernen Klassik")
 	if len(lists) != 1 {
 		t.Fatalf("German playlist missing: %+v", f.playlists)
 	}
-	if !strings.HasPrefix(lists[0].Comment, "Erstellt von Cantilune · Lernen · Klassik 🎻 · Ausgewogen · #cl:lernen:") {
+	if !strings.HasPrefix(lists[0].Comment, "Erstellt von Cantilune · Lernen · Klassik · Ausgewogen · #cl:lernen:") {
 		t.Errorf("German comment: %q", lists[0].Comment)
 	}
 }
@@ -344,7 +344,7 @@ func TestSongsWithoutTags(t *testing.T) {
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Fatal(err)
 	}
-	lists := f.byName("🎧 Everything")
+	lists := f.byName("Everything")
 	if len(lists) != 1 || len(lists[0].songIDs) != 20 {
 		t.Errorf("songs without tags must still be usable: %+v", lists)
 	}
@@ -369,7 +369,7 @@ func TestSpecialCharactersInUsersAndGenres(t *testing.T) {
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Fatal(err)
 	}
-	for name, owner := range map[string]string{"🎧 Soul & R&B 💜": "Anna & Bob", "🎧 Kids 100% fun": "admin", "🎧 Après-Ski #1": "admin"} {
+	for name, owner := range map[string]string{"Soul & R&B 💜": "Anna & Bob", "Kids 100% fun": "admin", "Après-Ski #1": "admin"} {
 		lists := f.byName(name)
 		if len(lists) != 1 || lists[0].Owner != owner || len(lists[0].songIDs) != 10 {
 			t.Errorf("%s: %+v", name, lists)
@@ -490,7 +490,7 @@ func TestDailyRunsKeepPlaylistID(t *testing.T) {
 		if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 			t.Fatal(err)
 		}
-		lists := f.byName("🎧 Gym Hardstyle ⚡")
+		lists := f.byName("Gym Hardstyle")
 		if len(lists) != 1 {
 			t.Fatalf("day %d: expected one playlist, got %d", day, len(lists))
 		}
@@ -514,15 +514,15 @@ func TestDuplicatePlaylistsAreMerged(t *testing.T) {
 	f := newFakeServer()
 	f.addSongs("Hardstyle", 100, nil)
 	f.playlists = []*fakePlaylist{
-		{playlist: playlist{ID: "older", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "#cl:gym:00000001", Created: testNow.Add(-72 * time.Hour)}},
-		{playlist: playlist{ID: "newer", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "#cl:gym:00000002", Created: testNow.Add(-48 * time.Hour)}},
+		{playlist: playlist{ID: "older", Name: "Gym Hardstyle", Owner: "admin", Comment: "#cl:gym:00000001", Created: testNow.Add(-72 * time.Hour)}},
+		{playlist: playlist{ID: "newer", Name: "Gym Hardstyle", Owner: "admin", Comment: "#cl:gym:00000002", Created: testNow.Add(-48 * time.Hour)}},
 	}
 	useFake(t, f)
 	cfg := onlyEnabled(cat, map[string]string{"gym": "Hardstyle ⚡"})
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Fatal(err)
 	}
-	lists := f.byName("🎧 Gym Hardstyle ⚡")
+	lists := f.byName("Gym Hardstyle")
 	if len(lists) != 1 || lists[0].ID != "newer" {
 		t.Errorf("expected only the newest playlist to remain, got %+v", lists)
 	}
@@ -533,7 +533,7 @@ func TestReadOnlyPlaylistIsReplacedByNewOne(t *testing.T) {
 	f := newFakeServer()
 	f.addSongs("Hardstyle", 100, nil)
 	f.playlists = []*fakePlaylist{
-		{playlist: playlist{ID: "locked", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "#cl:gym:00000001", Created: testNow.Add(-48 * time.Hour)}},
+		{playlist: playlist{ID: "locked", Name: "Gym Hardstyle", Owner: "admin", Comment: "#cl:gym:00000001", Created: testNow.Add(-48 * time.Hour)}},
 	}
 	f.readOnly = map[string]bool{"locked": true}
 	useFake(t, f)
@@ -541,7 +541,7 @@ func TestReadOnlyPlaylistIsReplacedByNewOne(t *testing.T) {
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Fatal(err)
 	}
-	lists := f.byName("🎧 Gym Hardstyle ⚡")
+	lists := f.byName("Gym Hardstyle")
 	if len(lists) != 1 || lists[0].ID == "locked" || len(lists[0].songIDs) != 50 {
 		t.Errorf("expected a new playlist replacing the read-only one, got %+v", lists)
 	}
@@ -571,14 +571,14 @@ func TestUnreadablePlaylistIsNotLearnedAsRemoved(t *testing.T) {
 	if feedback := g.loadFeedback("custom-rock-test", "admin"); len(feedback) != 0 {
 		t.Errorf("unreadable playlist recorded as %d edits: %v", len(feedback), feedback)
 	}
-	if lists := f.byName("🎧 Rock Test"); len(lists) != 1 || len(lists[0].songIDs) != 20 {
+	if lists := f.byName("Rock Test"); len(lists) != 1 || len(lists[0].songIDs) != 20 {
 		t.Errorf("playlist was not updated: %+v", lists)
 	}
 
 	// Once the playlist is readable again, real edits are learned, including an emptied playlist.
 	f.failing = ""
 	nowFn = func() time.Time { return testNow.Add(48 * time.Hour) }
-	f.byName("🎧 Rock Test")[0].songIDs = nil
+	f.byName("Rock Test")[0].songIDs = nil
 	g = newGenerator(cat, settings, false)
 	if err := g.run(); err != nil {
 		t.Fatal(err)
@@ -605,7 +605,7 @@ func TestHistoryKeepsAllRunsOfADay(t *testing.T) {
 		if err := newGenerator(cat, settings, false).run(); err != nil {
 			t.Fatal(err)
 		}
-		for _, id := range f.byName("🎧 Rock Test")[0].songIDs {
+		for _, id := range f.byName("Rock Test")[0].songIDs {
 			used[id] = true
 		}
 	}
@@ -636,7 +636,7 @@ func TestUnreadablePlaylistsCreateNoDuplicate(t *testing.T) {
 	settings := loadSettings(mapConfig(cfg), cat)
 	ids := func() map[string]string {
 		out := map[string]string{}
-		for _, p := range f.byName("🎧 Gym Hardstyle ⚡") {
+		for _, p := range f.byName("Gym Hardstyle") {
 			out[p.ID] = p.Owner
 		}
 		return out
@@ -655,7 +655,7 @@ func TestUnreadablePlaylistsCreateNoDuplicate(t *testing.T) {
 		if got := ids(); fmt.Sprint(got) != fmt.Sprint(first) {
 			t.Errorf("day %d: playlists changed from %v to %v", day+1, first, got)
 		}
-		for _, p := range f.byName("🎧 Gym Hardstyle ⚡") {
+		for _, p := range f.byName("Gym Hardstyle") {
 			if wantChanged := failing == "" || p.Owner != "bob"; p.Changed.Equal(nowFn()) != wantChanged {
 				t.Errorf("day %d: playlist of %s changed at %v, want updated today: %v", day+1, p.Owner, p.Changed, wantChanged)
 			}
@@ -700,7 +700,7 @@ func TestFailedMarkerLeavesNoUnmarkedPlaylist(t *testing.T) {
 	cfg[catalog.KeyArchiveDays] = "7"
 	settings := loadSettings(mapConfig(cfg), cat)
 	old := func() *fakePlaylist {
-		return &fakePlaylist{playlist: playlist{ID: "old", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "#cl:gym:00000001", Created: testNow.Add(-24 * time.Hour)},
+		return &fakePlaylist{playlist: playlist{ID: "old", Name: "Gym Hardstyle", Owner: "admin", Comment: "#cl:gym:00000001", Created: testNow.Add(-24 * time.Hour)},
 			songIDs: []string{"hardstyle-1", "hardstyle-2"}}
 	}
 	cases := []struct {
@@ -740,7 +740,7 @@ func TestFailedMarkerLeavesNoUnmarkedPlaylist(t *testing.T) {
 			if err := newGenerator(cat, settings, false).run(); err != nil {
 				t.Fatal(err)
 			}
-			if lists := f.byName("🎧 Gym Hardstyle ⚡"); len(lists) != 1 || len(lists[0].songIDs) != 50 {
+			if lists := f.byName("Gym Hardstyle"); len(lists) != 1 || len(lists[0].songIDs) != 50 {
 				t.Errorf("expected one playlist after the next run, got %d", len(lists))
 			}
 		})
@@ -784,7 +784,7 @@ func TestCustomSituationIDsAreUnique(t *testing.T) {
 		if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 			t.Fatal(err)
 		}
-		for _, name := range []string{"🎧 Rock", "🎧 Rock 🎸", "🎧 Rock 2"} {
+		for _, name := range []string{"Rock", "Rock 🎸", "Rock 2"} {
 			if n := len(f.byName(name)); n != 1 {
 				t.Errorf("day %d: %d playlists named %q, want 1", day, n, name)
 			}

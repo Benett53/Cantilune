@@ -49,7 +49,7 @@ var (
 
 // Default values of the global settings.
 const (
-	DefaultPrefix          = "🎧"
+	DefaultPrefix          = ""
 	DefaultHistoryDays     = 7
 	DefaultTrackCount      = 50
 	DefaultGenerationTime  = "04:00"
@@ -98,6 +98,11 @@ type Preset struct {
 	Name   string `json:"name"`
 	NameDe string `json:"nameDe,omitempty"`
 	Emoji  string `json:"emoji,omitempty"`
+	// Title and TitleDe replace the name in playlist names where the dropdown
+	// text reads like advertising. The dropdown text itself is a stored setting
+	// and cannot be renamed without invalidating saved settings.
+	Title   string `json:"title,omitempty"`
+	TitleDe string `json:"titleDe,omitempty"`
 	// Mix combines the genres of all other presets of the situation.
 	Mix bool `json:"mix,omitempty"`
 	Recipe
@@ -231,12 +236,21 @@ func (s Situation) DisplayName(language string) string {
 	return s.Name
 }
 
-// DisplayName returns the preset name in the given playlist language.
+// DisplayName returns the preset name used in playlist names and comments.
 func (p Preset) DisplayName(language string) string {
-	if language == LanguageGerman && p.NameDe != "" {
-		return p.NameDe
+	if language == LanguageGerman {
+		return firstSet(p.TitleDe, p.NameDe, p.Name)
 	}
-	return p.Name
+	return firstSet(p.Title, p.Name)
+}
+
+func firstSet(values ...string) string {
+	for _, v := range values {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 // emojiOf returns the preset emoji that label ends with, if any.

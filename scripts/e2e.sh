@@ -110,27 +110,34 @@ wait_generation() {
 
 last_generation_line() { grep -o 'generation finished[^"]*' "$WORK/navidrome.log" | tail -n 1; }
 
-check_playlist() { # name allowed-genre-regex
-  local name="$1" allowed="$2" playlists id entries count bad
+playlist_ids() { api getPlaylists | jq -r '[.["subsonic-response"].playlists.playlist[]? | select(.comment // "" | contains("#cl:")) | .id] | sort | join(",")'; }
+
+# check_playlist finds a playlist by the situation in its marker. The name is only
+# checked if given: a previous release may name its playlists differently.
+check_playlist() { # situation allowed-genre-regex [name]
+  local situation="$1" allowed="$2" name="${3:-}" playlists id entries count bad actual
   playlists="$(api getPlaylists)"
-  id="$(jq -r --arg n "$name" '[.["subsonic-response"].playlists.playlist[] | select(.name == $n) | .id] | join(" ")' <<<"$playlists")"
-  [[ -n "$id" ]] || fail "playlist '$name' missing. Found: $(jq -c '[.["subsonic-response"].playlists.playlist[].name]' <<<"$playlists")"
-  [[ "$id" != *" "* ]] || fail "playlist '$name' exists more than once"
+  id="$(jq -r --arg m "#cl:${situation}:" '[.["subsonic-response"].playlists.playlist[] | select(.comment // "" | contains($m)) | .id] | join(" ")' <<<"$playlists")"
+  [[ -n "$id" ]] || fail "playlist of '$situation' missing. Found: $(jq -c '[.["subsonic-response"].playlists.playlist[].name]' <<<"$playlists")"
+  [[ "$id" != *" "* ]] || fail "playlist of '$situation' exists more than once"
   entries="$(api getPlaylist "id=${id}")"
+  actual="$(jq -r '.["subsonic-response"].playlist.name' <<<"$entries")"
+  [[ -z "$name" || "$actual" == "$name" ]] || fail "playlist of '$situation' is named '$actual', expected '$name'"
+  name="$actual"
   count="$(jq '.["subsonic-response"].playlist.entry | length' <<<"$entries")"
   [[ "$count" -ge 5 && "$count" -le 10 ]] || fail "'$name' has $count songs"
   bad="$(jq -r --arg re "$allowed" '[.["subsonic-response"].playlist.entry[] | select((.genre // "") | test($re) | not) | .genre] | unique | join(", ")' <<<"$entries")"
   [[ -z "$bad" ]] || fail "'$name' contains unexpected genres: $bad"
   jq -e '.["subsonic-response"].playlist.public == true' <<<"$entries" >/dev/null || fail "'$name' is not public"
-  jq -e '.["subsonic-response"].playlist.comment | contains("#cl:")' <<<"$entries" >/dev/null || fail "'$name' has no Cantilune marker"
   echo "ok: $name ($count songs)"
 }
 
-check_all_playlists() {
-  local managed
-  check_playlist "🎧 Gym Hardstyle ⚡" '^(Hardstyle|Euphoric Hardstyle)$'
-  check_playlist "🎧 Studying Classical 🎻" '^Classical$'
-  check_playlist "🎧 Driving HipHop 🎤" '^Hip-Hop$'
+check_all_playlists() { # [previous]: playlists of the previous release, names not checked
+  local managed gym="Gym Hardstyle" studying="Studying Classical" driving="Driving HipHop"
+  [[ "${1:-}" != previous ]] || { gym=""; studying=""; driving=""; }
+  check_playlist gym '^(Hardstyle|Euphoric Hardstyle)$' "$gym"
+  check_playlist lernen '^Classical$' "$studying"
+  check_playlist autoFahren '^Hip-Hop$' "$driving"
   managed="$(api getPlaylists | jq '[.["subsonic-response"].playlists.playlist[]? | select(.comment // "" | contains("#cl:"))] | length')"
   [[ "$managed" == "3" ]] || fail "expected 3 Cantilune playlists, found $managed"
 }
@@ -211,7 +218,8 @@ start_navidrome
 started="$(date +%s)"
 wait_generation 1
 elapsed=$(( $(date +%s) - started ))
-check_all_playlists
+check_all_playlists ${PREVIOUS_NDP:+previous}
+previous_ids="$(playlist_ids)"
 grep -q "for admin #1: " "$WORK/navidrome.log" || fail "song explanations missing in the log"
 generation_line="$(last_generation_line)"
 stop_navidrome
@@ -233,6 +241,7 @@ if [[ -n "$PREVIOUS_NDP" ]]; then
   start_navidrome
   wait_generation 2
   check_all_playlists
+  [[ "$(playlist_ids)" == "$previous_ids" ]] || fail "playlist IDs changed by the update: '$previous_ids' -> '$(playlist_ids)'"
   update_line="$(last_generation_line)"
   stop_navidrome
   echo "ok: update kept the settings, playlists unique after enabling again (${update_line})"
@@ -241,7 +250,6 @@ fi
 log "Regenerating: playlists keep their IDs, only the songs change"
 # Clients such as Symfonium cache playlists by ID, so a new ID every day would
 # leave old copies behind. A changed track count forces a new selection.
-playlist_ids() { api getPlaylists | jq -r '[.["subsonic-response"].playlists.playlist[]? | select(.comment // "" | contains("#cl:")) | .id] | sort | join(",")'; }
 navidrome plugin edit cantilune --config "$(jq -c '. + {trackCount: 8}' <<<"$CONFIG")"
 start_navidrome
 ids_before="$(playlist_ids)"
@@ -252,7 +260,7 @@ ids_after="$(playlist_ids)"
 check_all_playlists
 regeneration_line="$(last_generation_line)"
 [[ "$regeneration_line" == *" 3 updated,"* ]] || fail "expected 3 updated playlists: $regeneration_line"
-for name in "🎧 Gym Hardstyle ⚡" "🎧 Studying Classical 🎻" "🎧 Driving HipHop 🎤"; do
+for name in "Gym Hardstyle" "Studying Classical" "Driving HipHop"; do
   count="$(api getPlaylists | jq -r --arg n "$name" '.["subsonic-response"].playlists.playlist[] | select(.name == $n) | .songCount')"
   [[ "$count" == "8" ]] || fail "'$name' has $count songs after regeneration, expected 8"
 done

@@ -101,7 +101,7 @@ type customSituation struct {
 type Job struct {
 	ID          string // "gym" or "custom-<name>"
 	Title       string // "Gym" (in the playlist language)
-	PresetLabel string // "Hardstyle ⚡" (empty for custom situations)
+	PresetLabel string // "Hardstyle" (empty for custom situations)
 	Name        string // full playlist name
 	Recipe      catalog.Recipe
 	Mode        string
@@ -198,9 +198,6 @@ func loadSettings(src configSource, cat *catalog.Catalog) Settings {
 		DryRun:         src.Bool(catalog.KeyDryRun, false),
 		ArchiveDays:    clamp(src.Int(catalog.KeyArchiveDays, 0), 0, 30),
 	}
-	if s.Prefix == "" {
-		s.Prefix = catalog.DefaultPrefix
-	}
 	var excludes []string
 	if src.JSON(catalog.KeyExcludeGenres, &excludes) {
 		s.ExcludeGenres = excludes
@@ -239,8 +236,8 @@ func buildJobs(cat *catalog.Catalog, s Settings) []Job {
 		jobs = append(jobs, Job{
 			ID:          sit.ID,
 			Title:       title,
-			PresetLabel: strings.TrimSpace(presetName + " " + sit.PresetEmoji(preset)),
-			Name:        buildPlaylistName(s.Prefix, title, variant, sit.PresetEmoji(preset)),
+			PresetLabel: presetName,
+			Name:        buildPlaylistName(s.Prefix, title, variant, ""),
 			Recipe:      sit.Recipe(preset),
 			Mode:        normalizeMode(sc.mode()),
 			Count:       trackCount(sc.TrackCount, s.TrackCount),
@@ -325,7 +322,8 @@ func personalJobs(jobs []Job, users []string) []Job {
 	return out
 }
 
-// buildPlaylistName builds names such as "🎧 Gym Hardstyle ⚡".
+// buildPlaylistName builds names such as "Gym Hardstyle". The prefix is empty
+// by default; emoji is only set for custom situations that define one.
 func buildPlaylistName(prefix, situation, variant, emoji string) string {
 	parts := make([]string, 0, 4)
 	for _, p := range []string{prefix, situation, variant, emoji} {

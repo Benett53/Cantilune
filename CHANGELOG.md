@@ -4,6 +4,30 @@ All notable changes to Cantilune. The format is based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Changed
+- Plainer playlist names without emoji, in English and German. Existing playlists are renamed at the next run and keep their ID, songs you edited and learned preferences.
+- The prefix is empty by default. A saved prefix is kept: if you have saved the settings before, `🎧` is stored there, so clear the *Prefix* field to remove it.
+- Custom situations keep the emoji you set for them.
+
+| Before | After |
+|---|---|
+| `🎧 Gym Hardstyle ⚡` (format of all playlists) | `Gym Hardstyle` |
+| `🎧 Driving 🚗` (Mix) | `Driving` |
+| Waking Up Good Mood / Aufwachen Gute Laune | Waking Up Upbeat / Aufwachen Fröhlich |
+| Waking Up Gentle / Aufwachen Sanft | Waking Up Calm / Aufwachen Ruhig |
+| Waking Up Power / Aufwachen Power | Waking Up Energetic / Aufwachen Energiegeladen |
+| Road Trip Sing-Along / Roadtrip Mitsingen | Road Trip Pop / Roadtrip Pop |
+| Shower Sing-Along / Duschen Mitsingen | Shower Pop / Duschen Pop |
+| Cleaning Pop Hits / Putzen Pop-Hits | Cleaning Pop / Putzen Pop |
+| With Kids Feel-Good Pop / Mit Kindern Gute-Laune-Pop | With Kids Pop / Mit Kindern Pop |
+| Motivation Epic / Motivation Episch | Motivation Orchestral |
+| Party Schlager & Party Hits / Party Schlager & Partyhits | Party Schlager & Party |
+| BBQ & Summer / Grillen & Sommer | BBQ / Grillen |
+| Date Night / Date & Romantik | Romantic / Romantik |
+| Dinner mit Gästen | Abendessen mit Gästen |
+
+The preset dropdown in the settings is unchanged, so saved selections stay valid.
+
 ## [1.4.3] – 2026-12-13
 
 ### Fixed

@@ -11,13 +11,12 @@
         "playlistPrefix": {
           "type": "string",
           "title": "Prefix",
-          "description": "Placed before every playlist name, e.g. 🎧, 🌙 or ✨.",
-          "minLength": 1,
-          "default": "🎧"
+          "description": "Optional text before every playlist name, empty = none",
+          "default": ""
         },
         "showPresetInName": {
           "type": "boolean",
-          "title": "Show preset in playlist name (e.g. \"Gym Hardstyle ⚡\")",
+          "title": "Show preset in playlist name (e.g. \"Gym Hardstyle\")",
           "default": true
         },
         "defaultUser": {
@@ -1497,11 +1496,11 @@
         },
         "grillen": {
           "type": "object",
-          "title": "BBQ & Summer ☀️",
+          "title": "BBQ ☀️",
           "properties": {
             "enabled": {
               "type": "boolean",
-              "title": "BBQ & Summer ☀️",
+              "title": "BBQ ☀️",
               "default": false
             },
             "style": {
@@ -1548,11 +1547,11 @@
         },
         "romantik": {
           "type": "object",
-          "title": "Date Night 🌹",
+          "title": "Romantic 🌹",
           "properties": {
             "enabled": {
               "type": "boolean",
-              "title": "Date Night 🌹",
+              "title": "Romantic 🌹",
               "default": false
             },
             "style": {
@@ -2684,7 +2683,7 @@
                 {
                   "type": "Control",
                   "scope": "#/properties/grillen/properties/enabled",
-                  "label": "BBQ & Summer ☀️"
+                  "label": "BBQ ☀️"
                 },
                 {
                   "type": "Control",
@@ -2710,7 +2709,7 @@
                 {
                   "type": "Control",
                   "scope": "#/properties/romantik/properties/enabled",
-                  "label": "Date Night 🌹"
+                  "label": "Romantic 🌹"
                 },
                 {
                   "type": "Control",

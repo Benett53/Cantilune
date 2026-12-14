@@ -259,7 +259,7 @@ func TestSettingsAndJobs(t *testing.T) {
 	if len(jobs) != 10 {
 		t.Fatalf("expected 10 default playlists, got %d", len(jobs))
 	}
-	if jobs[0].ID != "gym" || jobs[0].Name != "🎧 Gym 💪" || jobs[0].Mode != catalog.ModeBalanced || jobs[0].Count != 50 {
+	if jobs[0].ID != "gym" || jobs[0].Name != "Gym" || jobs[0].Mode != catalog.ModeBalanced || jobs[0].Count != 50 {
 		t.Errorf("unexpected gym job: %+v", jobs[0])
 	}
 
@@ -269,21 +269,21 @@ func TestSettingsAndJobs(t *testing.T) {
 	if len(jobs) != 3 {
 		t.Fatalf("expected 3 jobs, got %d: %+v", len(jobs), jobs)
 	}
-	if jobs[0].Name != "🎧 Gym Hardstyle ⚡" || jobs[0].Recipe.MinBPM != 140 {
+	if jobs[0].Name != "Gym Hardstyle" || jobs[0].Recipe.MinBPM != 140 {
 		t.Errorf("gym preset not applied: %+v", jobs[0])
 	}
-	if jobs[1].Name != "🎧 Running Drum & Bass 🥁" {
+	if jobs[1].Name != "Running Drum & Bass" {
 		t.Errorf("running name: %q", jobs[1].Name)
 	}
 	c := jobs[2]
-	if c.ID != "custom-my-list" || c.Name != "🎧 My List 🎮" || c.Recipe.Energy != catalog.EnergyHigh ||
+	if c.ID != "custom-my-list" || c.Name != "My List 🎮" || c.Recipe.Energy != catalog.EnergyHigh ||
 		c.Recipe.Flow != catalog.FlowRising || c.Mode != catalog.ModeDiscover || c.Count != 20 {
 		t.Errorf("wrong custom situation: %+v", c)
 	}
 
 	cfg[catalog.KeyShowPresetInName] = "false"
 	jobs = buildJobs(cat, loadSettings(mapConfig(cfg), cat))
-	if jobs[0].Name != "🎧 Gym ⚡" {
+	if jobs[0].Name != "Gym" {
 		t.Errorf("preset name should be hidden: %q", jobs[0].Name)
 	}
 }
@@ -298,7 +298,7 @@ func TestLegacyGermanSettings(t *testing.T) {
 	if len(jobs) != 2 {
 		t.Fatalf("expected 2 jobs, got %d", len(jobs))
 	}
-	if jobs[0].Name != "🎧 Studying Classical 🎻" || jobs[0].Mode != catalog.ModeFavorites {
+	if jobs[0].Name != "Studying Classical" || jobs[0].Mode != catalog.ModeFavorites {
 		t.Errorf("legacy preset or mode not migrated: %+v", jobs[0])
 	}
 	if c := jobs[1]; c.Recipe.Energy != catalog.EnergyHigh || c.Recipe.Flow != catalog.FlowRising || c.Mode != catalog.ModeDiscover {
@@ -312,7 +312,7 @@ func TestNewSituationFieldsOverrideLegacyFields(t *testing.T) {
 	cfg := onlyEnabled(cat, map[string]string{"lernen": ""})
 	cfg["lernen"] = `{"enabled":true,"preset":"Klassik 🎻","mode":"Lieblingssongs","style":"Lo-Fi ☕","selection":"Discover"}`
 	jobs := buildJobs(cat, loadSettings(mapConfig(cfg), cat))
-	if len(jobs) != 1 || jobs[0].Name != "🎧 Studying Lo-Fi ☕" || jobs[0].Mode != catalog.ModeDiscover {
+	if len(jobs) != 1 || jobs[0].Name != "Studying Lo-Fi" || jobs[0].Mode != catalog.ModeDiscover {
 		t.Fatalf("new fields ignored: %+v", jobs)
 	}
 }
@@ -659,10 +659,10 @@ func TestRemoveAllDeletesOnlyCantilunePlaylists(t *testing.T) {
 	cat := mustCatalog(t)
 	f := newFakeServer()
 	f.playlists = []*fakePlaylist{
-		{playlist: playlist{ID: "a", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "#cl:gym:00000001"}},
-		{playlist: playlist{ID: "b", Name: "🎧 Party 🎉", Owner: "bob", Comment: "#cl:party:00000002"}},
-		{playlist: playlist{ID: "c", Name: "🎧 Cooking 🍳", Owner: "admin", Comment: "#nb:kochen:3"}},
-		{playlist: playlist{ID: "d", Name: "🎧 My own", Owner: "admin"}},
+		{playlist: playlist{ID: "a", Name: "Gym Hardstyle", Owner: "admin", Comment: "#cl:gym:00000001"}},
+		{playlist: playlist{ID: "b", Name: "Party", Owner: "bob", Comment: "#cl:party:00000002"}},
+		{playlist: playlist{ID: "c", Name: "Cooking", Owner: "admin", Comment: "#nb:kochen:3"}},
+		{playlist: playlist{ID: "d", Name: "My own", Owner: "admin"}},
 	}
 	useFake(t, f)
 	f.kv[historyKey("gym", "admin", testNow)] = []byte("x")
@@ -698,10 +698,10 @@ func TestGeneratorRun(t *testing.T) {
 	f.addSongs("Rock", 60, func(i int, s *song) { s.Year = 1985 + i%15 })
 	f.addSongs("Audiobook", 40, func(i int, s *song) { s.Year = 1990 })
 	f.playlists = []*fakePlaylist{
-		{playlist: playlist{ID: "old-gym", Name: "🎧 Gym Hardstyle ⚡", Owner: "admin", Comment: "Cantilune · #cl:gym:deadbeef", Created: testNow.Add(-24 * time.Hour)},
+		{playlist: playlist{ID: "old-gym", Name: "Gym Hardstyle", Owner: "admin", Comment: "Cantilune · #cl:gym:deadbeef", Created: testNow.Add(-24 * time.Hour)},
 			songIDs: []string{"euphorichardstyle-6", "euphorichardstyle-7"}},
-		{playlist: playlist{ID: "old-party", Name: "🎧 Party 🎉", Owner: "admin", Comment: "#nb:party:cafebabe"}},
-		{playlist: playlist{ID: "mine", Name: "🎧 My List", Owner: "admin"}},
+		{playlist: playlist{ID: "old-party", Name: "Party", Owner: "admin", Comment: "#nb:party:cafebabe"}},
+		{playlist: playlist{ID: "mine", Name: "My List", Owner: "admin"}},
 		{playlist: playlist{ID: "bobs", Name: "Bob's List", Owner: "bob", Comment: "private"}},
 	}
 	useFake(t, f)
@@ -713,7 +713,7 @@ func TestGeneratorRun(t *testing.T) {
 	}
 
 	// The existing playlist keeps its ID; only its songs are replaced.
-	gym := f.byName("🎧 Gym Hardstyle ⚡")
+	gym := f.byName("Gym Hardstyle")
 	if len(gym) != 1 || gym[0].ID != "old-gym" {
 		t.Fatalf("expected the existing gym playlist to be updated, got %+v", gym)
 	}
@@ -739,11 +739,11 @@ func TestGeneratorRun(t *testing.T) {
 			t.Errorf("artist %s appears %d times", a, n)
 		}
 	}
-	if f.callIndex("deletePlaylist?id=old-gym") >= 0 || f.callIndex("createPlaylist?"+url.Values{"name": {"🎧 Gym Hardstyle ⚡"}}.Encode()) >= 0 {
+	if f.callIndex("deletePlaylist?id=old-gym") >= 0 || f.callIndex("createPlaylist?"+url.Values{"name": {"Gym Hardstyle"}}.Encode()) >= 0 {
 		t.Error("the gym playlist must be updated in place, not deleted and created again")
 	}
 
-	driving := f.byName("🎧 Driving 80s & 90s 📼")
+	driving := f.byName("Driving 80s & 90s")
 	if len(driving) != 1 {
 		t.Fatalf("driving playlist missing: %+v", f.playlists)
 	}
@@ -760,7 +760,7 @@ func TestGeneratorRun(t *testing.T) {
 			}
 		}
 	}
-	if len(f.byName("🎧 My List")) != 1 || len(f.byName("Bob's List")) != 1 {
+	if len(f.byName("My List")) != 1 || len(f.byName("Bob's List")) != 1 {
 		t.Error("other playlists were modified")
 	}
 
@@ -779,7 +779,7 @@ func TestGeneratorRun(t *testing.T) {
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), true).run(); err != nil {
 		t.Fatalf("startup run after change: %v", err)
 	}
-	if hiphop := f.byName("🎧 Gym HipHop 🎤"); len(hiphop) != 1 || hiphop[0].ID != "old-gym" || len(f.byName("🎧 Gym Hardstyle ⚡")) != 0 {
+	if hiphop := f.byName("Gym HipHop"); len(hiphop) != 1 || hiphop[0].ID != "old-gym" || len(f.byName("Gym Hardstyle")) != 0 {
 		t.Errorf("preset change not applied to the same playlist: %v", f.playlists)
 	}
 	if strings.Count(strings.Join(f.calls, "\n"), "createPlaylist") != 1 {
@@ -792,14 +792,14 @@ func TestNoMatchingGenreKeepsOldPlaylist(t *testing.T) {
 	f := newFakeServer()
 	f.addSongs("Hardstyle Classics", 10, nil)
 	f.playlists = []*fakePlaylist{
-		{playlist: playlist{ID: "old", Name: "🎧 Studying Classical 🎻", Owner: "admin", Comment: "#cl:lernen:0000000b"}},
+		{playlist: playlist{ID: "old", Name: "Studying Classical", Owner: "admin", Comment: "#cl:lernen:0000000b"}},
 	}
 	useFake(t, f)
 	cfg := onlyEnabled(cat, map[string]string{"lernen": "Classical 🎻"})
 	if err := newGenerator(cat, loadSettings(mapConfig(cfg), cat), false).run(); err != nil {
 		t.Errorf("missing songs reported as error: %v", err)
 	}
-	if len(f.byName("🎧 Studying Classical 🎻")) != 1 {
+	if len(f.byName("Studying Classical")) != 1 {
 		t.Error("the previous playlist must not be deleted without a replacement")
 	}
 }
