@@ -4,6 +4,8 @@ All notable changes to Cantilune. The format is based on [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.5.0] – 2026-12-14
+
 ### Changed
 - Plainer playlist names without emoji, in English and German. Existing playlists are renamed at the next run and keep their ID, songs you edited and learned preferences.
 - The prefix is empty by default. A saved prefix is kept: if you have saved the settings before, `🎧` is stored there, so clear the *Prefix* field to remove it.
